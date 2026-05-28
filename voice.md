@@ -66,6 +66,8 @@ Use ~~strikethrough~~ inline to document an approach that was tried and abandone
 
 **Feature requests / proposals:** State what is missing in the world and why it matters before describing what to build. Be concrete about deliverables. Note risks and unknowns honestly.
 
+If the proposal is a reply in an existing design thread, anchor it in the current system first: what already exists, what is only partially solved, and whether the proposal is genuinely new functionality or mostly an alternate interface to the same capability. That distinction matters.
+
 **Labs proposals** follow a consistent structure: Project Goal -> Project Deliverables -> Context -> Risks -> Resources. The Context section carries the real substance - it explains why this matters and what the current situation is lacking.
 
 **Examples:**
@@ -95,6 +97,10 @@ Use ~~strikethrough~~ inline to document an approach that was tried and abandone
 
 Short, direct, no ceremony. Respond to the specific thing. If approving with a caveat, state the caveat. Don't restate the context that's already in the thread.
 
+When the discussion is about API shape or architecture, start by stating what is already possible today, then separate what is technically possible from what is a good idea. Name the tradeoff in concrete terms: data volume, auth complexity, resampling semantics, client burden, or standards alignment.
+
+Good comments often sound like: "we can do this," followed by "but here is why I still would not recommend it by default." That keeps the tone constructive without glossing over the downside.
+
 **Examples:**
 
 > This looks right. One thing: if `get_variable` can raise, we probably want to handle that before reaching the `Reader` call rather than letting it bubble up as a 500.
@@ -106,6 +112,16 @@ Short, direct, no ceremony. Respond to the specific thing. If approving with a c
 ---
 
 > I agree that n=2 is not ideal for high-throughput systems. In practice it hasn't been a bottleneck but if we see contention the fix would be to make max concurrency configurable rather than hardcoded.
+
+---
+
+> titiler-multidim can already do part of this today for a single 2D slice via the `/feature` endpoint if you post GeoJSON and request `format=npy`.
+>
+> There is no technical reason we can't extend this, but that would mostly be mimicking the EDR API with a different transport format. The bigger issue is where the reduction happens: if the server only returns raw subsets, web clients still have to download potentially large arrays just to reduce them down to a time series of means.
+>
+> Having the API do the dimension reduction on the source data at native resolution is the more useful feature. I would avoid a "just downsample it" middle ground because that opens up resampling questions that clients cannot answer generically, especially for things like precipitation totals.
+>
+> The HTTP API angle does help with auth for virtual stores that reference data across buckets, including private ones. That is a real benefit, but if the goal is a standard API that abstracts storage auth, EDR already seems like the cleaner fit.
 
 ---
 
